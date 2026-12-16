@@ -27,6 +27,6 @@
     "mongoose": "^9.13.4",
     "fb-downloader-scrapper": "^3.0.1",
     "canvas": "^3.2.5",
-    "@vreden/youtube_scraper": "^1.2.9"
+    "@distube/ytdl-core": "^5.2.3"
   }
 }
