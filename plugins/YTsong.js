@@ -48,7 +48,7 @@ cmd(
 
       // Song metadata description
       let desc = `
-*❤️Chathura SONG DOWNLOADER❤️*
+*➽ 𝓒𝓱𝓪𝓽𝓱𝓾𝓻𝓪 𝓢𝓸𝓷𝓰 𝓓𝓸𝔀𝓷𝓵𝓸𝓪𝓭𝓮𝓻 ¹³*
 
 👻 *title* : ${data.title}
 👻 *description* : ${data.description}
@@ -57,7 +57,7 @@ cmd(
 👻 *views* : ${data.views}
 👻 *url* : ${data.url}
 
-𝐌𝐚𝐝𝐞 𝐛𝐲 Chathura_Madhubhashitha
+𝓜𝓪𝓭𝓮 𝓑𝔂 :- ᑕᕼᗩTᕼᑌᖇᗩ ᗰᗩᗪᕼᑌᗷᕼᗩᔕᕼITᕼᗩ
 `;
 
       // Send metadata thumbnail message
@@ -99,12 +99,12 @@ cmd(
           document: { url: songData.download.url },
           mimetype: "audio/mpeg",
           fileName: `${data.title}.mp3`,
-          caption: "𝐌𝐚𝐝𝐞 𝐛𝐲 Chathura_Madhubhashitha",
+          caption: "𝓜𝓪𝓭𝓮 𝓑𝔂 :- ᑕᕼᗩTᕼᑌᖇᗩ ᗰᗩᗪᕼᑌᗷᕼᗩᔕᕼITᕼᗩ",
         },
         { quoted: mek }
       );
 
-      return reply("*Thanks for using Chathura-MD* 🌚❤️");
+      return reply("*➽ 𝓣𝓱𝓪𝓷𝓴𝓼 𝓕𝓸𝓻 𝓤𝓼𝓲𝓷𝓰 𝓒𝓱𝓪𝓽𝓱𝓾𝓻𝓪-𝓜𝓓 ¹³* 🌚❤️");
     } catch (e) {
       console.log(e);
       reply(`❌ Error: ${e.message}`);
