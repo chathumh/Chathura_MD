@@ -39,32 +39,32 @@ cmd(
     }
   ) => {
     try {
-      if (!q) return reply("*Please provide a valid Facebook video URL!* 🌚❤️");
+      if (!q) return reply("*➽ 𝓟𝓵𝓮𝓪𝓼𝓮 𝓟𝓻𝓸𝓿𝓲𝓭𝓮 𝓪 𝓥𝓪𝓵𝓲𝓭 𝓕𝓪𝓬𝓮𝓫𝓸𝓸𝓴 𝓤𝓡𝓛 ! ¹³* 🌚❤️");
 
       // Validate the Facebook URL format
       const fbRegex = /(https?:\/\/)?(www\.)?(facebook|fb)\.com\/.+/;
       if (!fbRegex.test(q))
-        return reply("*Invalid Facebook URL! Please check and try again.* 🌚");
+        return reply("*➽ 𝓘𝓷𝓿𝓪𝓵𝓲𝓯 𝓕𝓪𝓬𝓮𝓫𝓸𝓸𝓴 𝓤𝓡𝓛 ! 𝓟𝓵𝓮𝓪𝓼𝓮 𝓒𝓱𝓮𝓬𝓴 𝓐𝓷𝓭 𝓽𝓻𝔂 𝓐𝓰𝓪𝓲𝓷 ¹³* 🌚");
 
       // Fetch video details
-      reply("*Downloading your video...* 🌚❤️");
+      reply("*පොඩ්ඩක් ඉවසලා ඉන්න ලමයෝ...* 🌚❤️");
 
       const result = await getFbVideoInfo(q);
 
       if (!result || (!result.sd && !result.hd)) {
-        return reply("*Failed to download video. Please try again later.* 🌚");
+        return reply("*➽ 𝓕𝓪𝓲𝓵𝓮𝓭 𝓽𝓸 𝓓𝓸𝔀𝓷𝓵𝓸𝓪𝓭 𝓥𝓲𝓭𝓮𝓸. 𝓟𝓵𝓮𝓪𝓼𝓮 𝓽𝓻𝔂 𝓐𝓰𝓪𝓲𝓷 𝓛𝓪𝓽𝓮𝓻 ¹³* 🌚");
       }
 
       const { title, sd, hd } = result;
 
       // Prepare and send the message with video details
       let desc = `
-*❤️ Chathura FB VIDEO DOWNLOADER ❤️*
+*➽ 𝓒𝓱𝓪𝓽𝓱𝓾𝓻𝓪 𝓕𝓑 𝓥𝓲𝓭𝓮𝓸 𝓓𝓸𝔀𝓷𝓵𝓸𝓪𝓭𝓮𝓻 ¹³*
 
 👻 *Title*: ${title || "Unknown"}
 👻 *Quality*: ${hd ? "HD Available" : "SD Only"}
 
-𝐌𝐚𝐝𝐞 𝐛𝐲 Chathura_Madhubhashitha
+𝓜𝓪𝓭𝓮 𝓑𝔂 :- ᑕᕼᗩTᕼᑌᖇᗩ ᗰᗩᗪᕼᑌᗷᕼᗩᔕᕼITᕼᗩ
         `;
       await robin.sendMessage(
         from,
@@ -95,10 +95,10 @@ cmd(
           { quoted: mek }
         );
       } else {
-        return reply("*No downloadable video found!* 🌚");
+        return reply("*➽ 𝓝𝓸 𝓓𝓸𝔀𝓷𝓵𝓸𝓪𝓭𝓪𝓫𝓵𝓮 𝓥𝓲𝓭𝓮𝓸 𝓕𝓸𝓾𝓷𝓭 ! ¹³* 🌚");
       }
 
-      return reply("*Thanks for using Chathura-MD* 🌚❤️");
+      return reply("*➽ 𝓣𝓱𝓪𝓷𝓴𝓼 𝓕𝓸𝓻 𝓤𝓼𝓲𝓷𝓰 𝓒𝓱𝓪𝓽𝓱𝓾𝓻𝓪-𝓜𝓓 ¹³* 🌚❤️");
     } catch (e) {
       console.error(e);
       reply(`*Error:* ${e.message || e}`);
