@@ -1,5 +1,5 @@
 const { cmd, commands } = require("../command");
-const getFbVideoInfo = require("fb-downloader-scrapper");
+const { getFbVideoInfo } = require("fb-downloader-scrapper");
 
 cmd(
   {
