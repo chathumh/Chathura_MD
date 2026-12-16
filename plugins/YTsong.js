@@ -5,7 +5,6 @@ const { ytmp3 } = require("@vreden/youtube_scraper");
 cmd(
   {
     pattern: "song",
-    react: "🎵",
     desc: "Download Song",
     category: "download",
     filename: __filename,
