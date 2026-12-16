@@ -5,7 +5,6 @@ cmd(
   {
     pattern: "fb",
     alias: ["facebook"],
-    react: "💀",
     desc: "Download Facebook Video",
     category: "download",
     filename: __filename,
@@ -60,7 +59,7 @@ cmd(
 
       // Prepare and send the message with video details
       let desc = `
-*❤️ ROBIN FB VIDEO DOWNLOADER ❤️*
+*❤️ Chathura FB VIDEO DOWNLOADER ❤️*
 
 👻 *Title*: ${title || "Unknown"}
 👻 *Quality*: ${hd ? "HD Available" : "SD Only"}
@@ -71,7 +70,7 @@ cmd(
         from,
         {
           image: {
-            url: "https://raw.githubusercontent.com/Dark-Robin/Bot-Helper/refs/heads/main/autoimage/Bot%20fb-1.jpg",
+            url: "https://github.com/chathumh/Web_Pair_Original/blob/main/pictures/chathura-fb-downloader.png?raw=true",
           },
           caption: desc,
         },
@@ -99,7 +98,7 @@ cmd(
         return reply("*No downloadable video found!* 🌚");
       }
 
-      return reply("*Thanks for using my bot* 🌚❤️");
+      return reply("*Thanks for using Chathura-MD* 🌚❤️");
     } catch (e) {
       console.error(e);
       reply(`*Error:* ${e.message || e}`);
