@@ -80,15 +80,28 @@ async function connectToWA() {
         connectToWA();
       }
     } else if (connection === "open") {
-      console.log(" Installing... ");
-      const path = require("path");
-      fs.readdirSync("./plugins/").forEach((plugin) => {
-        if (path.extname(plugin).toLowerCase() == ".js") {
-          require("./plugins/" + plugin);
-        }
-      });
-      console.log("Chathura-MD installed successful ✅");
-      console.log("Chathura-MD connected to whatsapp ✅");
+     
+console.log("Installing plugins...");
+
+const path = require("path");
+
+const pluginDir = path.join(__dirname, "plugins");
+
+fs.readdirSync(pluginDir)
+  .filter((plugin) => path.extname(plugin).toLowerCase() === ".js")
+  .forEach((plugin) => {
+    try {
+      console.log(`Loading plugin: ${plugin}`);
+      require(path.join(pluginDir, plugin));
+      console.log(`Loaded successfully: ${plugin} ✅`);
+    } catch (error) {
+      console.error(`Plugin error in ${plugin}:`, error);
+    }
+  });
+
+console.log("Chathura-MD installed successful ✅");
+console.log("Chathura-MD connected to whatsapp ✅");
+
 
       let up = `Chathura-MD connected successful ✅`;
       let up1 = `Hello Robin, I made bot successful`;
