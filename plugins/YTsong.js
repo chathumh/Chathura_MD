@@ -1,7 +1,7 @@
 
 const { cmd } = require("../command");
 const yts = require("yt-search");
-const yt = require("@vreden/youtube_scraper");
+const { ytmp3 } = require("ytdl-lite");
 
 cmd(
   {
