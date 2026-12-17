@@ -60,27 +60,21 @@ Made by Chathura Madhubhashitha
         { quoted: mek }
       );
 
-      const result = await yt.ytmp3(data.url, 128);
+const result = await ytmp3(data.url);
 
-      const audioUrl =
-        result?.download?.url ||
-        result?.downloadUrl ||
-        result?.url;
+if (!result || !result.status || !result.url) {
+  throw new Error("MP3 conversion failed.");
+}
 
-      if (!audioUrl) {
-        console.log("MP3 API response:", result);
-        throw new Error("MP3 download URL not found.");
-      }
-
-      await robin.sendMessage(
-        from,
-        {
-          audio: { url: audioUrl },
-          mimetype: "audio/mpeg",
-          fileName: `${data.title}.mp3`,
-        },
-        { quoted: mek }
-      );
+await robin.sendMessage(
+  from,
+  {
+    audio: { url: result.url },
+    mimetype: "audio/mpeg",
+    fileName: `${data.title}.mp3`
+  },
+  { quoted: mek }
+);
 
       return reply("*Thanks for using Chathura-MD* 🌚❤️");
 
