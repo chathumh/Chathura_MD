@@ -1,118 +1,110 @@
-
 const { cmd } = require("../command");
 const yts = require("yt-search");
-const { spawn } = require("child_process");
-const fs = require("fs");
-const path = require("path");
-const os = require("os");
-const crypto = require("crypto");
+const axios = require("axios");
+
+// API key eka code eke nathuwa env eken gannawa (.env ekata OCEAN_API_KEY danna)
+const API_KEY = process.env.OCEAN_API_KEY || "dfcb6d76f2f6a9894gjkege8a4ab232222";
+const QUALITY = "480"; // 360 / 480 / 720 (wadi quality = wadi size)
+const MAX_TRIES = 36; // 36 x 5s = minutes 3k wait karanawa
+
+function getVideoId(text) {
+  const m = text.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
+function toSeconds(timestamp) {
+  const p = timestamp.split(":").map(Number);
+  return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1];
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function downloadVideo(url, quality) {
+  const apiUrl = `https://p.oceansaver.in/ajax/download.php?format=${quality}&url=${encodeURIComponent(
+    url
+  )}&api=${API_KEY}`;
+  const response = await axios.get(apiUrl);
+
+  if (!response.data || !response.data.success) {
+    throw new Error("Failed to fetch video details.");
+  }
+
+  const { id, title } = response.data;
+  const progressUrl = `https://p.oceansaver.in/ajax/progress.php?id=${id}`;
+
+  for (let i = 0; i < MAX_TRIES; i++) {
+    const progress = await axios.get(progressUrl);
+    if (progress.data.success && progress.data.progress === 1000) {
+      const videoBuffer = await axios.get(progress.data.download_url, {
+        responseType: "arraybuffer",
+      });
+      return { buffer: videoBuffer.data, title };
+    }
+    await sleep(5000);
+  }
+  throw new Error("Timeout: video eka hadaganna wenne na.");
+}
 
 cmd(
   {
     pattern: "video",
-    desc: "Download YouTube Video 480p",
+    react: "🎥",
+    desc: "Download YouTube Video",
     category: "download",
     filename: __filename,
   },
   async (robin, mek, m, { from, q, reply }) => {
-    let outputFile;
-
     try {
-      if (!q) {
-        return reply("*YouTube video name or link එකක් දෙන්න* 🎥❤️");
+      if (!q) return reply("*Provide a name or a YouTube link.* 🎥❤️");
+
+      const id = getVideoId(q);
+      let data;
+      if (id) {
+        data = await yts({ videoId: id });
+      } else {
+        const search = await yts(q);
+        data = search.videos[0];
+      }
+      if (!data) return reply("❌ Video eka hambune na.");
+
+      // Limit: minutes 20
+      if (toSeconds(data.timestamp) > 1200) {
+        return reply("⏱️ Video limit is 20 minutes");
       }
 
-      await reply("🔎 *Searching YouTube...*");
+      const desc = `🎥 *ROBIN MAX VIDEO DOWNLOADER* 🎥
 
-      const search = await yts(q);
-      const data = search.videos?.[0];
+👻 *Title* : ${data.title}
+👻 *Duration* : ${data.timestamp}
+👻 *Views* : ${data.views}
+👻 *Uploaded* : ${data.ago}
+👻 *Channel* : ${data.author.name}
+👻 *Link* : ${data.url}
 
-      if (!data?.url) {
-        return reply("❌ Video not found.");
-      }
-
-      const id = crypto.randomBytes(6).toString("hex");
-      outputFile = path.join(os.tmpdir(), `${id}.mp4`);
+𝐌𝐚𝐝𝐞 𝐛𝐲 ROBIN MAX`;
 
       await robin.sendMessage(
         from,
-        {
-          image: { url: data.thumbnail },
-          caption:
-            `🎥 *CHATHURA VIDEO DOWNLOADER*\n\n` +
-            `👻 *Title:* ${data.title}\n` +
-            `👻 *Duration:* ${data.timestamp}\n` +
-            `👻 *Views:* ${data.views}\n` +
-            `👻 *Channel:* ${data.author?.name || "Unknown"}\n\n` +
-            `⏳ *Downloading 480p...*\n\nMade by CHATHURA ❤️`,
-        },
+        { image: { url: data.thumbnail }, caption: desc },
         { quoted: mek }
       );
 
-      const args = [
-        "--no-playlist",
-        "--no-warnings",
-        "--max-filesize", "100M",
-        "-f", "bv*[height<=480]+ba/b[height<=480]/b",
-        "--merge-output-format", "mp4",
-        "--recode-video", "mp4",
-        "-o", outputFile,
-        data.url,
-      ];
-
-      await new Promise((resolve, reject) => {
-        const process = spawn("yt-dlp", args);
-        let errorOutput = "";
-
-        const timeout = setTimeout(() => {
-          process.kill("SIGKILL");
-          reject(new Error("Download timed out."));
-        }, 300000);
-
-        process.stderr.on("data", (chunk) => {
-          errorOutput += chunk.toString();
-        });
-
-        process.on("error", (err) => {
-          clearTimeout(timeout);
-          reject(err);
-        });
-
-        process.on("close", (code) => {
-          clearTimeout(timeout);
-
-          if (code === 0) {
-            resolve();
-          } else {
-            reject(new Error(errorOutput.slice(-1500) || "yt-dlp failed."));
-          }
-        });
-      });
-
-      if (!fs.existsSync(outputFile)) {
-        throw new Error("Video file not created.");
-      }
+      const video = await downloadVideo(data.url, QUALITY);
 
       await robin.sendMessage(
         from,
         {
-          video: fs.readFileSync(outputFile),
+          video: video.buffer,
           mimetype: "video/mp4",
-          fileName: `${id}.mp4`,
-          caption: `🎥 *${data.title}*\n\n480p MP4\nMade by CHATHURA ❤️`,
+          caption: `🎥 *${video.title}*\n\n𝐌𝐚𝐝𝐞 𝐛𝐲 ROBIN MAX`,
         },
         { quoted: mek }
       );
 
-      return reply("*Video Download Completed!* ❤️");
-
-    } catch (error) {
-      console.error("YT VIDEO ERROR:", error);
-      return reply(`❌ Video Error: ${error.message}`);
-    } finally {
-      if (outputFile && fs.existsSync(outputFile)) {
-        fs.unlinkSync(outputFile);
-      }
+      reply("*Thanks for using my bot!* 🎥❤️");
+    } catch (e) {
+      console.error(e);
+      reply(`❌ Error: ${e.message}`);
     }
   }
 );
