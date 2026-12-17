@@ -24,7 +24,7 @@ cmd(
       const url = data.url;
 
       // Video metadata description
-      let desc = 🎥 *CHATHURA VIDEO DOWNLOADER* 🎥
+      let desc = `🎥 *CHATHURA VIDEO DOWNLOADER* 🎥`;
       
 👻 *Title* : ${data.title}
 👻 *Duration* : ${data.timestamp}
