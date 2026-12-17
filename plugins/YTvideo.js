@@ -1,6 +1,7 @@
+
 const { cmd } = require("../command");
 const yts = require("yt-search");
-const axios = require("axios");
+const yt = require("@vreden/youtube_scraper");
 
 cmd(
   {
@@ -9,85 +10,74 @@ cmd(
     category: "download",
     filename: __filename,
   },
-  async (
-    robin,
-    mek,
-    m,
-    { from, quoted, body, isCmd, command, args, q, isGroup, sender, reply }
-  ) => {
+  async (robin, mek, m, { from, q, reply }) => {
     try {
-      if (!q) return reply("*Provide a name or a YouTube link.* 🎥❤️");
+      if (!q) {
+        return reply("*Provide a name or YouTube link.* 🎥❤️");
+      }
 
-      // Search for the video
+      await reply("🔎 *Searching YouTube Video...*");
+
       const search = await yts(q);
-      const data = search.videos[0];
-      const url = data.url;
+      const data = search.videos?.[0];
 
-      // Video metadata description
-      let desc = `🎥 *CHATHURA VIDEO DOWNLOADER* 🎥`;
-      
-👻 *Title* : ${data.title}
-👻 *Duration* : ${data.timestamp}
-👻 *Views* : ${data.views}
-👻 *Uploaded* : ${data.ago}
-👻 *Channel* : ${data.author.name}
-👻 *Link* : ${data.url}
+      if (!data || !data.url) {
+        return reply("❌ Video not found.");
+      }
 
-𝐌𝐚𝐝𝐞 𝐛𝐲 CHATHURA
-;
+      const desc = `
+🎥 *CHATHURA VIDEO DOWNLOADER* 🎥
 
-      // Send metadata and thumbnail message
-      await robin.sendMessage(
-        from,
-        { image: { url: data.thumbnail }, caption: desc },
-        { quoted: mek }
-      );
+👻 *Title:* ${data.title}
+👻 *Duration:* ${data.timestamp}
+👻 *Views:* ${data.views}
+👻 *Uploaded:* ${data.ago}
+👻 *Channel:* ${data.author?.name || "Unknown"}
+👻 *Link:* ${data.url}
 
-      // Video download function
-      const downloadVideo = async (url, quality) => {
-        const apiUrl = https://p.oceansaver.in/ajax/download.php?format=${quality}&url=${encodeURIComponent(
-          url
-        )}&api=dfcb6d76f2f6a9894gjkege8a4ab232222;
-        const response = await axios.get(apiUrl);
+⏳ *Downloading MP4...*
 
-        if (response.data && response.data.success) {
-          const { id, title } = response.data;
+Made by CHATHURA
+`;
 
-          // Wait for download URL generation
-          const progressUrl = 'https://p.oceansaver.in/ajax/progress.php?id=${id}';
-          while (true) {
-            const progress = await axios.get(progressUrl);
-            if (progress.data.success && progress.data.progress === 1000) {
-              const videoBuffer = await axios.get(progress.data.download_url, {
-                responseType: "arraybuffer",
-              });
-              return { buffer: videoBuffer.data, title };
-            }
-            await new Promise((resolve) => setTimeout(resolve, 5000));
-          }
-        } else {
-          throw new Error("Failed to fetch video details.");
-        }
-      };
-
-      // Specify desired quality (default: 720p)
-      const quality = "480";
-
-      // Download and send video
-      const video = await downloadVideo(url, quality);
       await robin.sendMessage(
         from,
         {
-          video: video.buffer,
-          caption: '🎥 *${video.title}*\n\n𝐌𝐚𝐝𝐞 𝐛𝐲 CHATHURA',
+          image: { url: data.thumbnail },
+          caption: desc,
         },
         { quoted: mek }
       );
 
-      reply("*Thanks for using Chathura-MD!* 🎥❤️");
-    } catch (e) {
-      console.error(e);
-      reply('❌ Error: ${e.message}');
+      // Download MP4 - 480p
+      const result = await yt.ytmp4(data.url, 480);
+
+      const videoUrl =
+        result?.download?.url ||
+        result?.downloadUrl ||
+        result?.url;
+
+      if (!videoUrl) {
+        console.log("MP4 API response:", result);
+        throw new Error("MP4 download URL not found.");
+      }
+
+      await robin.sendMessage(
+        from,
+        {
+          video: { url: videoUrl },
+          mimetype: "video/mp4",
+          fileName: `${data.title}.mp4`,
+          caption: `🎥 *${data.title}*\n\nMade by CHATHURA ❤️`,
+        },
+        { quoted: mek }
+      );
+
+      return reply("*Thanks for using Chathura-MD!* 🎥❤️");
+
+    } catch (error) {
+      console.error("VIDEO DOWNLOAD ERROR:", error);
+      return reply(`❌ Download Error: ${error.message}`);
     }
   }
 );
