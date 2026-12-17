@@ -1,7 +1,7 @@
 
 const { cmd } = require("../command");
 const yts = require("yt-search");
-const yt = require("@vreden/youtube_scraper");
+const { ytmp4 } = require("ytdl-lite");
 
 cmd(
   {
@@ -13,15 +13,15 @@ cmd(
   async (robin, mek, m, { from, q, reply }) => {
     try {
       if (!q) {
-        return reply("*Provide a name or YouTube link.* 🎥❤️");
+        return reply("*YouTube video name or link එකක් දෙන්න* 🎥❤️");
       }
 
-      await reply("🔎 *Searching YouTube Video...*");
+      await reply("🔎 *Searching Video...*");
 
       const search = await yts(q);
       const data = search.videos?.[0];
 
-      if (!data || !data.url) {
+      if (!data?.url) {
         return reply("❌ Video not found.");
       }
 
@@ -31,44 +31,38 @@ cmd(
 👻 *Title:* ${data.title}
 👻 *Duration:* ${data.timestamp}
 👻 *Views:* ${data.views}
-👻 *Uploaded:* ${data.ago}
 👻 *Channel:* ${data.author?.name || "Unknown"}
 👻 *Link:* ${data.url}
 
 ⏳ *Downloading MP4...*
 
-Made by CHATHURA
+Made by CHATHURA ❤️
 `;
 
       await robin.sendMessage(
         from,
         {
           image: { url: data.thumbnail },
-          caption: desc,
+          caption: desc
         },
         { quoted: mek }
       );
 
-      // Download MP4 - 480p
-      const result = await yt.ytmp4(data.url, 480);
+      // Download MP4 480p
+      const result = await ytmp4(data.url, "480");
 
-      const videoUrl =
-        result?.download?.url ||
-        result?.downloadUrl ||
-        result?.url;
-
-      if (!videoUrl) {
-        console.log("MP4 API response:", result);
-        throw new Error("MP4 download URL not found.");
+      if (!result?.status || !result?.url) {
+        console.log("MP4 RESULT:", result);
+        throw new Error("MP4 URL not available.");
       }
 
       await robin.sendMessage(
         from,
         {
-          video: { url: videoUrl },
+          video: { url: result.url },
           mimetype: "video/mp4",
           fileName: `${data.title}.mp4`,
-          caption: `🎥 *${data.title}*\n\nMade by CHATHURA ❤️`,
+          caption: `🎥 *${data.title}*\n\nMade by CHATHURA ❤️`
         },
         { quoted: mek }
       );
@@ -76,8 +70,8 @@ Made by CHATHURA
       return reply("*Thanks for using Chathura-MD!* 🎥❤️");
 
     } catch (error) {
-      console.error("VIDEO DOWNLOAD ERROR:", error);
-      return reply(`❌ Download Error: ${error.message}`);
+      console.error("VIDEO ERROR:", error);
+      return reply(`❌ Video Error: ${error.message}`);
     }
   }
 );
