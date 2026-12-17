@@ -27,7 +27,7 @@
     "mongoose": "^9.13.4",
     "fb-downloader-scrapper": "^3.0.1",
     "canvas": "^3.2.5",
-    "ytdl-lite": "^1.0.1",
+    "yt-dlp": "^3.11",
     "wa-sticker-formatter": "^5.0.0"
   }
 }
