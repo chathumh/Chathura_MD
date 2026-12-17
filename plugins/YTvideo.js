@@ -1,11 +1,11 @@
-const { cmd, commands } = require("../command");
+const { cmd } = require("../command");
 const yts = require("yt-search");
-const { ytmp4 } = require("");
+const axios = require("axios");
 
 cmd(
   {
     pattern: "video",
-    desc: "Download video",
+    desc: "Download YouTube Video",
     category: "download",
     filename: __filename,
   },
@@ -13,101 +13,81 @@ cmd(
     robin,
     mek,
     m,
-    {
-      from,
-      quoted,
-      body,
-      isCmd,
-      command,
-      args,
-      q,
-      isGroup,
-      sender,
-      senderNumber,
-      botNumber2,
-      botNumber,
-      pushname,
-      isMe,
-      isOwner,
-      groupMetadata,
-      groupName,
-      participants,
-      groupAdmins,
-      isBotAdmins,
-      isAdmins,
-      reply,
-    }
+    { from, quoted, body, isCmd, command, args, q, isGroup, sender, reply }
   ) => {
     try {
-      if (!q) return reply("*නමක් හරි ලින්ක් එකක් හරි දෙන්න* 🌚❤️");
+      if (!q) return reply("*Provide a name or a YouTube link.* 🎥❤️");
 
       // Search for the video
       const search = await yts(q);
       const data = search.videos[0];
       const url = data.url;
 
-      // video metadata description
-      let desc = `
-*❤️CHATHURA video DOWNLOADER❤️*
+      // Video metadata description
+      let desc = 🎥 *CHATHURA VIDEO DOWNLOADER* 🎥
+      
+👻 *Title* : ${data.title}
+👻 *Duration* : ${data.timestamp}
+👻 *Views* : ${data.views}
+👻 *Uploaded* : ${data.ago}
+👻 *Channel* : ${data.author.name}
+👻 *Link* : ${data.url}
 
-👻 *title* : ${data.title}
-👻 *description* : ${data.description}
-👻 *time* : ${data.timestamp}
-👻 *ago* : ${data.ago}
-👻 *views* : ${data.views}
-👻 *url* : ${data.url}
+𝐌𝐚𝐝𝐞 𝐛𝐲 CHATHURA
+;
 
-𝐌𝐚𝐝𝐞 𝐛𝐲 Chathura_Madhubhashitha
-`;
-
-      // Send metadata thumbnail message
+      // Send metadata and thumbnail message
       await robin.sendMessage(
         from,
         { image: { url: data.thumbnail }, caption: desc },
         { quoted: mek }
       );
 
-      // Download the video using @vreden/youtube_scraper
-      const quality = "360"; // Default quality
-      const songData = await ytmp4(url, quality);
+      // Video download function
+      const downloadVideo = async (url, quality) => {
+        const apiUrl = https://p.oceansaver.in/ajax/download.php?format=${quality}&url=${encodeURIComponent(
+          url
+        )}&api=dfcb6d76f2f6a9894gjkege8a4ab232222;
+        const response = await axios.get(apiUrl);
 
-      // Validate video duration (limit: 30 minutes)
-      let durationParts = data.timestamp.split(":").map(Number);
-      let totalSeconds =
-        durationParts.length === 3
-          ? durationParts[0] * 3600 + durationParts[1] * 60 + durationParts[2]
-          : durationParts[0] * 60 + durationParts[1];
+        if (response.data && response.data.success) {
+          const { id, title } = response.data;
 
-      if (totalSeconds > 1800) {
-        return reply("⏱️ video limit is 30 minitues");
-      }
+          // Wait for download URL generation
+          const progressUrl = 'https://p.oceansaver.in/ajax/progress.php?id=${id}';
+          while (true) {
+            const progress = await axios.get(progressUrl);
+            if (progress.data.success && progress.data.progress === 1000) {
+              const videoBuffer = await axios.get(progress.data.download_url, {
+                responseType: "arraybuffer",
+              });
+              return { buffer: videoBuffer.data, title };
+            }
+            await new Promise((resolve) => setTimeout(resolve, 5000));
+          }
+        } else {
+          throw new Error("Failed to fetch video details.");
+        }
+      };
 
-      // Send video file
+      // Specify desired quality (default: 720p)
+      const quality = "480";
+
+      // Download and send video
+      const video = await downloadVideo(url, quality);
       await robin.sendMessage(
         from,
         {
-          video: { url: videoData.download.url },
-          mimetype: "video/mpeg",
+          video: video.buffer,
+          caption: '🎥 *${video.title}*\n\n𝐌𝐚𝐝𝐞 𝐛𝐲 CHATHURA',
         },
         { quoted: mek }
       );
 
-      // Send as a document (optional)
-      await robin.sendMessage(
-        from,
-        {
-          document: { url: videoData.download.url },
-          mimetype: "video/mpeg",
-          fileName: `${data.title}.mp4`,
-          caption: "𝐌𝐚𝐝𝐞 𝐛𝐲 Chthura_Madhubhashitha",
-        },
-        { quoted: mek }
-      );
-
-      return reply("*Thanks for using Chathura-MD* 🌚❤️");
+      reply("*Thanks for using Chathura-MD!* 🎥❤️");
     } catch (e) {
-      console.log(e);
-      reply(`❌ Error: ${e.message}`);
+      console.error(e);
+      reply('❌ Error: ${e.message}');
     }
   }
 );
