@@ -15,6 +15,5 @@ module.exports = {
   AUTO_VOICE: process.env.AUTO_VOICE || "true",
   AUTO_STICKER: process.env.AUTO_STICKER || "true",
   AUTO_REPLY: process.env.AUTO_REPLY || "true",
-  GEMINI_API_KEY: process.env.GEMINI_API_KEY || "AQ.Ab8RN6LPWPz8PbDPxzVXw64YwPR89jsmW_3TmXPBN2EsECWJjg",
   MOVIE_API_KEY: process.env.MOVIE_API_KEY || "15db98b0cb62ba38abf756d956abd8cb",
 };
