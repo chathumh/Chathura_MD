@@ -62,9 +62,13 @@ cmd(
 | *MAIN COMMANDS* |
     ▫️.alive
     ▫️.menu
-    ▫️.ai <text>
     ▫️.system
     ▫️.owner
+| *AI COMMANDS* |
+    ▫️.ai Hello
+    ▫️.gemini Hello
+    ▫️.imagine cat
+    ▫️.voice Hello
 | *DOWNLOAD COMMANDS* |
     ▫️.song <text>
     ▫️.video <text>
