@@ -69,6 +69,8 @@ cmd(
     ▫️.song <text>
     ▫️.video <text>
     ▫️.fb <link>
+    ▫️.apk <text>
+    ▫️.movie <text>
 | *GROUP COMMANDS* |
 ${menu.group}
 | *OWNER COMMANDS* |
@@ -77,8 +79,7 @@ ${menu.group}
 | *CONVERT COMMANDS* |
     ▫️.sticker <reply img>
     ▫️.img <reply sticker>
-    ▫️.tr <lang><text>
-    ▫️.tts <text>
+    ▫️.wallpaper <text>
 | *SEARCH COMMANDS* |
 ${menu.search}
 
