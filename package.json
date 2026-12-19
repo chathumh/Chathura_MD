@@ -32,6 +32,10 @@
     "puppeteer": "^26.3.0",
     "@vreden/youtube_scraper": "^1.2.9",
     "abir-photo360-apis": "^1.0.2",
+    "base64": "^2.1.0",
+    "mathjs": "^15.3.0",
+    "qrcode": "^1.5.4",
+    "@vitalets/google-translate-api": "^9.2.1",
     "wa-sticker-formatter": "^5.0.0"
   }
 }
